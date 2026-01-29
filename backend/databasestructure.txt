@@ -1,0 +1,98 @@
+create table Users(
+    id int AUTO_INCREMENT primary key,
+    email varchar(255) NOT NULL UNIQUE,
+    phone varchar(20) NOT NULL,
+    password varchar(255) NOT NULL
+)ENGINE=InnoDB;
+
+create table Partners(
+    id int AUTO_INCREMENT PRIMARY KEY,
+    userId int,
+    companyName varchar(50),
+    role enum('agency','owner','admin'),
+    FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
+);
+
+create table Clients(
+    id varchar(20) primary key,
+    userId int,
+    firstName varchar(20) NOT NULL,
+    lastName varchar(20) NOT NULL,
+    FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
+);
+
+create table Properties(
+    id int AUTO_INCREMENT primary key,
+    ownerId int NOT NULL ,
+    description text ,
+    propertyType ENUM('house','appartement','hotel')NOT NULL ,
+    listingType ENUM('rent','sale')#null si propertyType=hotel ,
+    address text NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    status ENUM('disponible','loue','enAttente')NOT NULL,
+    hasPool boolean,
+    FOREIGN KEY (ownerId) references Partners(id)
+)ENGINE=InnoDB;
+
+create table PropertyImages (
+    id int AUTO_INCREMENT PRIMARY KEY,
+    propertyId int,
+    imagePath varchar(255),
+    FOREIGN KEY (propertyId) REFERENCES properties(id) ON DELETE CASCADE
+);
+
+create table Hotels(
+    propertyId int primary key ,
+    name varchar(20) NOT NULL,
+    hasRestaurant boolean,
+    availableRooms int NOT NULL,
+    foreign key (propertyId) references properties(id) ON DELETE CASCADE
+)ENGINE=InnoDB;
+
+create table HotelRooms(
+    id int AUTO_INCREMENT primary key,
+    hotelId int not null,
+    roomType ENUM('Standard', 'Double', 'Suite', 'Luxe') NOT NULL,
+    pricePerNight decimal(10,2) NOT NULL,
+    description text,
+    foreign key (hotelId) references hotels(propertyId) ON DELETE CASCADE
+)ENGINE=InnoDB;
+
+create table Rentals(
+    propertyId int primary key,
+    pricePeriod ENUM('day','week','month','year')NOT NULL,
+    minStay int NOT NULL,
+    numberOfRooms int NOT NULL,
+    numberOfToilets int NOT NULL,
+    garage boolean,
+    foreign key (propertyId) references properties(id) ON DELETE CASCADE
+)ENGINE=InnoDB;
+
+create table Sale(
+    propertyId int primary key,
+    numberOfRooms int NOT NULL,
+    numberOfToilets int NOT NULL,
+    garage boolean,
+    foreign key (propertyId) references properties(id) ON DELETE CASCADE
+)ENGINE=InnoDB;
+
+create table Reservation(
+    id int AUTO_INCREMENT PRIMARY KEY,
+    userId int NOT NULL,
+    propertyId int NOT NULL,
+    startDate DATE NOT NULL,
+    endDate DATE NOT NULL,
+    totalPrice decimal(10,2) NOT NULL,
+    FOREIGN KEY (userId) references users(id) ON DELETE CASCADE,
+    FOREIGN KEY (propertyId) references properties(id) ON DELETE CASCADE
+)engine=InnoDB;
+
+create table Reviews(
+    id int AUTO_INCREMENT primary key,
+    propertyId int NOT NULL,
+    userId int NOT NULL,
+    cmnt text,
+    rating int check (rating>= 0 and rating<= 5),
+    foreign key (userId) references users(id),
+    foreign key (propertyId) references properties(id)
+)ENGINE=InnoDB;
